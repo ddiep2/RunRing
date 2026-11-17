@@ -21,7 +21,6 @@ class RunSplitFieldView extends WatchUi.DataField {
     function initialize() {
         DataField.initialize();
         mZones = UserProfile.getHeartRateZones(UserProfile.getCurrentSport());
-        System.println("Zones: " + mZones);
     }
 
     // Called about once per second with the latest activity data.
@@ -55,7 +54,7 @@ class RunSplitFieldView extends WatchUi.DataField {
         }
 
         if (step != null && step.durationType == Activity.WORKOUT_STEP_DURATION_TIME) {
-            mStepDurationSec = step.durationValue;
+            mStepDurationSec = step.durationValue.toNumber();
         }
 
         var key = "" + stepInfo.name + "|" + stepInfo.intensity + "|" + mStepDurationSec;

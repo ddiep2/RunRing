@@ -66,12 +66,6 @@ class RunSplitFieldView extends WatchUi.DataField {
         }
     }
 
-    // Step changes on Garmin also create a lap, so this catches back-to-back
-    // steps that look identical (like repeated intervals).
-    function onTimerLap() as Void {
-        mStepStartMs = mTimerMs;
-    }
-
     function onTimerReset() as Void {
         mStepStartMs = 0;
         mStepKey = "";

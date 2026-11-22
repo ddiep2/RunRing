@@ -98,16 +98,13 @@ class RunSplitFieldView extends WatchUi.DataField {
         dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, h * 0.48, Graphics.FONT_NUMBER_MEDIUM, formatPace(mSpeed), center);
 
-        // Step time left, or total time when there's no timed step
-        var label = "TIME";
+                // Step time left, or total time when there's no timed step
         var secs = mTimerMs / 1000;
         var stepDur = mStepDurationSec;
         if (stepDur != null) {
-            label = "STEP LEFT";
             secs = stepDur - (mTimerMs - mStepStartMs) / 1000;
         }
         dc.drawText(cx, h * 0.70, Graphics.FONT_NUMBER_MEDIUM, formatTime(secs), center);
-        dc.drawText(cx, h * 0.86, Graphics.FONT_XTINY, label, center);
     }
 
     hidden function zoneColor(hr as Number or Null, fallback as Number) as Number {

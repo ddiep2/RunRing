@@ -16,6 +16,7 @@ class RunSplitFieldView extends WatchUi.DataField {
     hidden var mStepDurationSec as Number? = null; // planned length of the current step
     hidden var mStepKey as String = ""; // used to detect when the step changes
     hidden var mZones as Array<Number>? = null; // [z1 min, z1 max, z2 max, z3 max, z4 max, z5 max]
+    hidden var mDistanceM as Float = 0.0; // total distance in meters
 
     function initialize() {
         DataField.initialize();
@@ -26,6 +27,8 @@ class RunSplitFieldView extends WatchUi.DataField {
     function compute(info as Activity.Info) as Void {
         mHeartRate = info.currentHeartRate;
         mSpeed = info.currentSpeed;
+        var d = info.elapsedDistance;
+        mDistanceM = d != null ? d : 0.0;
         var t = info.timerTime;
         mTimerMs = t != null ? t : 0;
         updateStep();
@@ -87,6 +90,7 @@ class RunSplitFieldView extends WatchUi.DataField {
                 : Graphics.COLOR_BLACK;
         dc.setColor(fg, bg);
         dc.clear();
+        drawRing(dc, fg);
 
         var cx = dc.getWidth() / 2;
         var h = dc.getHeight();
@@ -154,6 +158,40 @@ class RunSplitFieldView extends WatchUi.DataField {
             [x + 2 * r, y],
             [x, y + 2 * r + 2],
         ]);
+    }
+
+    // Ring around the edge showing progress through the current mile (or km).
+    hidden function drawRing(dc as Dc, color as Number) as Void {
+        if (mStepDurationSec != null) {
+            return; // workouts get their own ring later
+        }
+        var unit =
+            System.getDeviceSettings().distanceUnits == System.UNIT_STATUTE
+                ? 1609.344
+                : 1000.0;
+        // No % here: % on a decimal is what crashed the watch before.
+        var units = mDistanceM / unit;
+        var progress = units - units.toNumber();
+
+        var cx = dc.getWidth() / 2;
+        var cy = dc.getHeight() / 2;
+        var pen = 8;
+        var r = cx - pen / 2 - 1;
+
+        // Thin full circle as the track
+        dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(2);
+        dc.drawCircle(cx, cy, r);
+
+        // Thick arc from 12 o'clock, clockwise, for progress
+        var deg = (360 * progress).toNumber();
+        if (deg > 0) {
+            var end = (90 - deg + 360) % 360;
+            dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+            dc.setPenWidth(pen);
+            dc.drawArc(cx, cy, r, Graphics.ARC_CLOCKWISE, 90, end);
+        }
+        dc.setPenWidth(1);
     }
 
     hidden function formatPace(speed as Float?) as String {

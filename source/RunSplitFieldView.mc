@@ -106,7 +106,7 @@ class RunSplitFieldView extends WatchUi.DataField {
         var hrY = h * 0.26;
         dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, hrY, smallFont, hrText, center);
-        var heartR = 7;
+        var heartR = 5;
         var textW = dc.getTextWidthInPixels(hrText, smallFont);
         dc.setColor(zoneColor(hr, fg), Graphics.COLOR_TRANSPARENT);
         drawHeart(dc, cx - textW / 2 - 2 * heartR - 6, hrY - 3, heartR);

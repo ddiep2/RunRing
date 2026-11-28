@@ -196,17 +196,22 @@ class RunSplitFieldView extends WatchUi.DataField {
     }
 
     // Ring around the edge showing progress through the current mile (or km).
+    // Ring around the edge. In a workout it fills through the current step;
+    // on a normal run it fills through the current mile (or km).
     hidden function drawRing(dc as Dc, color as Number) as Void {
-        if (mStepDurationSec != null) {
-            return; // workouts get their own ring later
+        var progress = 0.0;
+        var stepDur = mStepDurationSec;
+        if (stepDur != null && stepDur > 0) {
+            progress = (mTimerMs - mStepStartMs) / 1000.0 / stepDur;
+        } else {
+            var unit =
+                System.getDeviceSettings().distanceUnits == System.UNIT_STATUTE
+                    ? 1609.344
+                    : 1000.0;
+            // No % here: % on a decimal is what crashed the watch before.
+            var units = mDistanceM / unit;
+            progress = units - units.toNumber();
         }
-        var unit =
-            System.getDeviceSettings().distanceUnits == System.UNIT_STATUTE
-                ? 1609.344
-                : 1000.0;
-        // No % here: % on a decimal is what crashed the watch before.
-        var units = mDistanceM / unit;
-        var progress = units - units.toNumber();
 
         var cx = dc.getWidth() / 2;
         var cy = dc.getHeight() / 2;
@@ -218,8 +223,12 @@ class RunSplitFieldView extends WatchUi.DataField {
         dc.setPenWidth(2);
         dc.drawCircle(cx, cy, r);
 
-        // Thick arc from 12 o'clock, clockwise, for progress
+        // Thick arc from 12 o'clock, clockwise, for progress.
+        // Capped at 359 so a full ring never wraps into a zero length arc.
         var deg = (360 * progress).toNumber();
+        if (deg > 359) {
+            deg = 359;
+        }
         if (deg > 0) {
             var end = (90 - deg + 360) % 360;
             dc.setColor(color, Graphics.COLOR_TRANSPARENT);

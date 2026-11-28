@@ -17,6 +17,9 @@ class RunSplitFieldView extends WatchUi.DataField {
     hidden var mStepKey as String = ""; // used to detect when the step changes
     hidden var mZones as Array<Number>? = null; // [z1 min, z1 max, z2 max, z3 max, z4 max, z5 max]
     hidden var mDistanceM as Float = 0.0; // total distance in meters
+    // Set to true to fake a short workout in the simulator.
+    // MUST be false before building for the watch.
+    const FAKE_WORKOUT = false;
 
     function initialize() {
         DataField.initialize();
@@ -38,6 +41,10 @@ class RunSplitFieldView extends WatchUi.DataField {
     // we've been in it, so we record the timer value whenever the step changes.
     hidden function updateStep() as Void {
         mStepDurationSec = null;
+        if (FAKE_WORKOUT) {
+            updateFakeStep();
+            return;
+        }
         if (!(Activity has :getCurrentWorkoutStep)) {
             return;
         }
@@ -75,6 +82,28 @@ class RunSplitFieldView extends WatchUi.DataField {
             // Check the Debug Console to confirm durationValue is in seconds.
             System.println("New step: " + key);
         }
+    }
+
+    // Pretends to be a short 4 step workout so the step countdown
+    // and ring can be tested in the simulator.
+    hidden function updateFakeStep() as Void {
+        var steps = [30, 60, 45, 30]; // seconds: warm up, run, push, cool down
+        var elapsed = mTimerMs / 1000;
+        var start = 0;
+        for (var i = 0; i < steps.size(); i++) {
+            if (elapsed < start + steps[i]) {
+                mStepDurationSec = steps[i];
+                var key = "fake|" + i;
+                if (!key.equals(mStepKey)) {
+                    mStepKey = key;
+                    mStepStartMs = start * 1000;
+                    System.println("New step: " + key);
+                }
+                return;
+            }
+            start += steps[i];
+        }
+        mStepKey = ""; // fake workout is over
     }
 
     function onTimerReset() as Void {
@@ -122,6 +151,12 @@ class RunSplitFieldView extends WatchUi.DataField {
             secs = stepDur - (mTimerMs - mStepStartMs) / 1000;
         }
         dc.drawText(cx, h * 0.74, smallFont, formatTime(secs), center);
+
+        // Warning label for fake workout constant active
+        if (FAKE_WORKOUT) {
+            dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(cx, h * 0.9, Graphics.FONT_XTINY, "TEST", center);
+        }
     }
 
     hidden function zoneColor(hr as Number?, fallback as Number) as Number {

@@ -128,8 +128,8 @@ class RunSplitFieldView extends WatchUi.DataField {
         var smallFont = Graphics.FONT_NUMBER_MILD;
         var bigFont = Graphics.FONT_NUMBER_MEDIUM;
 
-        // Heart rate with a zone-colored heart to its left.
-        // Below zone 1 the heart uses the text color so the layout never shifts.
+        // Heart rate with a heart to its left: filled in the zone color,
+        // or hollow when below zone 1.
         var hr = mHeartRate;
         var hrText = hr == null ? "--" : hr.toString();
         var hrY = h * 0.26;
@@ -137,8 +137,21 @@ class RunSplitFieldView extends WatchUi.DataField {
         dc.drawText(cx, hrY, smallFont, hrText, center);
         var heartR = 5;
         var textW = dc.getTextWidthInPixels(hrText, smallFont);
-        dc.setColor(zoneColor(hr, fg), Graphics.COLOR_TRANSPARENT);
-        drawHeart(dc, cx - textW / 2 - 2 * heartR - 6, hrY - 3, heartR);
+
+        var heartX = cx - textW / 2 - 2 * heartR - 6;
+        var heartY = hrY - 3;
+        var zc = zoneColor(hr, Graphics.COLOR_TRANSPARENT);
+        if (zc == Graphics.COLOR_TRANSPARENT) {
+            // Below zone 1 or no HR yet: hollow heart outline
+            dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
+            drawHeart(dc, heartX, heartY, heartR);
+            dc.setColor(bg, Graphics.COLOR_TRANSPARENT);
+            drawHeart(dc, heartX, heartY, heartR - 2);
+        } else {
+            // In a zone: filled heart in that zone's color
+            dc.setColor(zc, Graphics.COLOR_TRANSPARENT);
+            drawHeart(dc, heartX, heartY, heartR);
+        }
 
         // Pace, the biggest number on the screen
         dc.setColor(fg, Graphics.COLOR_TRANSPARENT);

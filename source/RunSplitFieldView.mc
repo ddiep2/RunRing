@@ -4,6 +4,8 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.UserProfile;
 import Toybox.WatchUi;
+import Toybox.Application;
+import Toybox.Attention;
 
 // One full-screen data field: heart rate (colored by zone) on top,
 // pace in the middle, and time left in the current workout step on the bottom.
@@ -17,6 +19,8 @@ class RunSplitFieldView extends WatchUi.DataField {
     hidden var mStepKey as String = ""; // used to detect when the step changes
     hidden var mZones as Array<Number>? = null; // [z1 min, z1 max, z2 max, z3 max, z4 max, z5 max]
     hidden var mDistanceM as Float = 0.0; // total distance in meters
+    hidden var mHalfwayFired as Boolean = false; // so the alert only fires once
+    hidden var mTurnUntilMs as Number = 0; // show "TURN" until this timer value
     // Set to true to fake a short workout in the simulator.
     // MUST be false before building for the watch.
     const FAKE_WORKOUT = false;
@@ -35,6 +39,7 @@ class RunSplitFieldView extends WatchUi.DataField {
         var t = info.timerTime;
         mTimerMs = t != null ? t : 0;
         updateStep();
+        checkHalfway();
     }
 
     // The API gives the current step's planned duration but not how long
@@ -106,9 +111,33 @@ class RunSplitFieldView extends WatchUi.DataField {
         mStepKey = ""; // fake workout is over
     }
 
+    // Beeps, vibrates, and flashes TURN once when the timer passes half
+    // of the planned workout length from settings (0 turns it off).
+    hidden function checkHalfway() as Void {
+        if (mHalfwayFired) {
+            return;
+        }
+        var total = Application.Properties.getValue("halfwayMinutes");
+        if (!(total instanceof Number) || total <= 0) {
+            return;
+        }
+        if (mTimerMs >= (total * 60000) / 2) {
+            mHalfwayFired = true;
+            mTurnUntilMs = mTimerMs + 10000;
+            if (Attention has :playTone) {
+                Attention.playTone(Attention.TONE_ALERT_HI);
+            }
+            if (Attention has :vibrate) {
+                Attention.vibrate([new Attention.VibeProfile(100, 1000)]);
+            }
+        }
+    }
+
     function onTimerReset() as Void {
         mStepStartMs = 0;
         mStepKey = "";
+        mHalfwayFired = false;
+        mTurnUntilMs = 0;
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -164,6 +193,12 @@ class RunSplitFieldView extends WatchUi.DataField {
             secs = stepDur - (mTimerMs - mStepStartMs) / 1000;
         }
         dc.drawText(cx, h * 0.74, smallFont, formatTime(secs), center);
+
+        // Halfway alert: flash TURN for 10 seconds
+        if (mTimerMs < mTurnUntilMs) {
+            dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(cx, h * 0.88, Graphics.FONT_XTINY, "TURN", center);
+        }
 
         // Warning label for fake workout constant active
         if (FAKE_WORKOUT) {

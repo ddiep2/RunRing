@@ -1,0 +1,5 @@
+<settings>
+    <setting propertyKey="@Properties.halfwayMinutes" title="@Strings.HalfwayTitle">
+        <settingConfig type="numeric" min="0" max="600" />
+    </setting>
+</settings>

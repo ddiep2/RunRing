@@ -1,5 +1,5 @@
 <strings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
     <string id="AppName">Run Ring</string>
-
+    <string id="HalfwayTitle">Halfway alert: total workout minutes (0 = off)</string>
     <string id="label">My Value</string>
 </strings>

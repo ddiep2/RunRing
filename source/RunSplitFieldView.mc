@@ -243,7 +243,6 @@ class RunSplitFieldView extends WatchUi.DataField {
         ]);
     }
 
-    // Ring around the edge showing progress through the current mile (or km).
     // Ring around the edge. In a workout it fills through the current step;
     // on a normal run it fills through the current mile (or km).
     hidden function drawRing(dc as Dc, color as Number) as Void {

@@ -3,7 +3,7 @@
 A custom Garmin Connect IQ data field for the Forerunner 55, built because I was tired of pressing buttons mid run to flip between heart rate, pace, and time.
 
 <p align="center">
-  <img src="images/wrist.jpg" width="320" alt="Run Ring on a Forerunner 55 during a workout">
+  <img src="images/wrist.jpeg" width="320" alt="Run Ring on a Forerunner 55 during a workout">
   <img src="images/simulator.png" width="260" alt="Run Ring in the Connect IQ simulator">
 </p>
 

@@ -84,8 +84,6 @@ class RunSplitFieldView extends WatchUi.DataField {
         if (!key.equals(mStepKey)) {
             mStepKey = key;
             mStepStartMs = mTimerMs;
-            // Check the Debug Console to confirm durationValue is in seconds.
-            System.println("New step: " + key);
         }
     }
 

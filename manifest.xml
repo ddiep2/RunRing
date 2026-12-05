@@ -5,7 +5,7 @@
         Use "Monkey C: Edit Application" from the Visual Studio Code command palette
         to update the application attributes.
     -->
-    <iq:application id="a92b1642-ba0d-42eb-91cc-fb21757fe148" type="datafield" name="@Strings.AppName" entry="RunSplitFieldApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.4.0">
+    <iq:application id="2358d3dc-a65d-48a7-9b1e-947bb1052563" type="datafield" name="@Strings.AppName" entry="RunSplitFieldApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.4.0">
         <!--
             Use the following from the Visual Studio Code comand palette to edit
             the build targets:

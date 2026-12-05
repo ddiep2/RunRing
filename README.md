@@ -15,7 +15,7 @@ Run Ring puts everything I check on one screen:
 4. **A progress ring** around the edge that fills through the current workout step, or through the current mile on a normal run
 5. **A halfway turnaround alert** that beeps, vibrates, and flashes TURN at the midpoint of a planned workout, so I know when to head back on out and back routes
 
-Tested on 10+ real runs.
+Tested on 15+ real runs.
 
 ## How it works
 

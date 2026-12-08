@@ -1,5 +1,7 @@
 # Run Ring
 
+**[Get it on the Connect IQ Store](https://apps.garmin.com/apps/467421ff-b996-4081-b24d-6433b1cc81bf)**
+
 A custom Garmin Connect IQ data field for the Forerunner 55, built because I was tired of pressing buttons mid run to flip between heart rate, pace, and time.
 
 <p align="center">
